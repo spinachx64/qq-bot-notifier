@@ -7,7 +7,7 @@
 ```bash
 python3 -m venv .venv
 source .venv/bin/activate
-python -m pip install -r requirements.txt
+python -m pip install .
 cp -n .env.example .env
 ```
 
@@ -24,8 +24,8 @@ set +a
 ## 2. 获取接收者 OpenID
 
 ```bash
-python qq_bot.py listen c2c    # 在目标单聊发校验码
-python qq_bot.py listen group  # 在目标群 @机器人并发校验码
+qq-bot listen c2c    # 在目标单聊发校验码
+qq-bot listen group  # 在目标群 @机器人并发校验码
 ```
 
 按场景运行一条命令，等终端显示校验码后发送。把输出的 `openid` 填入 `.env` 中对应的变量，再重新导出变量。
@@ -38,7 +38,7 @@ python qq_bot.py listen group  # 在目标群 @机器人并发校验码
 已有事件 JSON 时，可以直接解析：
 
 ```bash
-python qq_bot.py parse-event < event.json
+qq-bot parse-event < event.json
 ```
 
 ## 3. 发送文本
@@ -46,12 +46,37 @@ python qq_bot.py parse-event < event.json
 只填一个 OpenID 时自动发送到对应目标。两个都填时默认发群聊，指定 `c2c` 可发单聊。
 
 ```bash
-python qq_bot.py send '博客更新了'        # 自动选择
-python qq_bot.py send c2c '博客更新了'    # 单聊
-python qq_bot.py send group '博客更新了'  # 群聊
+qq-bot send '博客更新了'        # 自动选择
+qq-bot send c2c '博客更新了'    # 单聊
+qq-bot send group '博客更新了'  # 群聊
 ```
 
 指定场景后，可用 `--openid` 临时覆盖目标。主动推送受 QQ 平台权限与额度限制。回复同一会话时，使用 `--reply-to '<入站 msg_id>'`。
+
+## 在 Python 项目中引用
+
+可以从 GitHub 安装指定版本：
+
+```bash
+python -m pip install 'qq-bot-notifier @ git+https://github.com/spinachx64/qq-bot-notifier.git@v0.1.0'
+```
+
+```python
+import asyncio
+import os
+
+from qq_bot_notifier import send_text
+
+message_id = asyncio.run(send_text(
+    "博客更新了",
+    kind="group",
+    openid=os.environ["QQ_GROUP_OPENID"],
+    app_id=os.environ["QQ_APP_ID"],
+    app_secret=os.environ["QQ_APP_SECRET"],
+))
+```
+
+在已有的异步函数中直接使用 `await send_text(...)`。如需从事件中取得目标，调用 `parse_recipient(event)`，返回 `kind`、`openid` 和事件携带的 `msg_id`。
 
 ## API
 
