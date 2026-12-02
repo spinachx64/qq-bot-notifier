@@ -67,13 +67,26 @@ import os
 
 from qq_bot_notifier import send_text
 
+app_id = os.environ["QQ_APP_ID"]
+app_secret = os.environ["QQ_APP_SECRET"]
+
+# 单聊
 message_id = asyncio.run(send_text(
     "博客更新了",
-    kind="group",
-    openid=os.environ["QQ_GROUP_OPENID"],
-    app_id=os.environ["QQ_APP_ID"],
-    app_secret=os.environ["QQ_APP_SECRET"],
+    kind="c2c",
+    openid=os.environ["QQ_USER_OPENID"],
+    app_id=app_id,
+    app_secret=app_secret,
 ))
+
+# 群聊：取消下面这段的注释，并注释掉上面的单聊调用。
+# message_id = asyncio.run(send_text(
+#     "博客更新了",
+#     kind="group",
+#     openid=os.environ["QQ_GROUP_OPENID"],
+#     app_id=app_id,
+#     app_secret=app_secret,
+# ))
 ```
 
 在已有的异步函数中直接使用 `await send_text(...)`。如需从事件中取得目标，调用 `parse_recipient(event)`，返回 `kind`、`openid` 和事件携带的 `msg_id`。
