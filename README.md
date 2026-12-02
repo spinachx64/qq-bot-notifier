@@ -1,0 +1,64 @@
+# QQ 机器人通知工具
+
+## 1. 安装和配置
+
+需要 Python 3.9+。
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
+cp -n .env.example .env
+```
+
+在 `.env` 中填写同一个机器人的 `QQ_APP_ID` 和 `QQ_APP_SECRET`，并开通所需的单聊或群聊事件权限。OpenID 可以先留空。 [QQ 开放平台](https://q.qq.com/)
+
+首次配置或修改 `.env` 后，执行以下命令导出变量：
+
+```bash
+set -a
+source ./.env
+set +a
+```
+
+## 2. 获取接收者 OpenID
+
+```bash
+python qq_bot.py listen c2c    # 在目标单聊发校验码
+python qq_bot.py listen group  # 在目标群 @机器人并发校验码
+```
+
+按场景运行一条命令，等终端显示校验码后发送。把输出的 `openid` 填入 `.env` 中对应的变量，再重新导出变量。
+
+| 场景 | 事件 | OpenID 字段 | `.env` 变量 |
+| --- | --- | --- | --- |
+| QQ 单聊 | `C2C_MESSAGE_CREATE` | `d.author.user_openid` | `QQ_USER_OPENID` |
+| QQ 群聊 | `GROUP_AT_MESSAGE_CREATE` | `d.group_openid` | `QQ_GROUP_OPENID` |
+
+已有事件 JSON 时，可以直接解析：
+
+```bash
+python qq_bot.py parse-event < event.json
+```
+
+## 3. 发送文本
+
+只填一个 OpenID 时自动发送到对应目标。两个都填时默认发群聊，指定 `c2c` 可发单聊。
+
+```bash
+python qq_bot.py send '博客更新了'        # 自动选择
+python qq_bot.py send c2c '博客更新了'    # 单聊
+python qq_bot.py send group '博客更新了'  # 群聊
+```
+
+指定场景后，可用 `--openid` 临时覆盖目标。主动推送受 QQ 平台权限与额度限制。回复同一会话时，使用 `--reply-to '<入站 msg_id>'`。
+
+## API
+
+| 用途 | 请求 |
+| --- | --- |
+| 换取令牌 | `POST https://bots.qq.com/app/getAppAccessToken`，JSON 字段为 `appId`、`clientSecret` |
+| 发送单聊 | `POST https://api.sgroup.qq.com/v2/users/{openid}/messages` |
+| 发送群聊 | `POST https://api.sgroup.qq.com/v2/groups/{group_openid}/messages` |
+
+发送请求使用 `Authorization: QQBot <access_token>`。 [QQ 机器人发送消息接口](https://github.com/tencent-connect/bot-docs/blob/main/docs/develop/api-v2/server-inter/message/send-receive/send.md)
