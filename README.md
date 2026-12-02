@@ -2,16 +2,15 @@
 
 ## 1. 安装和配置
 
-需要 Python 3.9+。
+需要 Python 3.9+。 [PyPI 项目页](https://pypi.org/project/qq-bot-notifier/)
 
 ```bash
 python3 -m venv .venv
 source .venv/bin/activate
-python -m pip install .
-cp -n .env.example .env
+python -m pip install qq-bot-notifier
 ```
 
-在 `.env` 中填写同一个机器人的 `QQ_APP_ID` 和 `QQ_APP_SECRET`，并开通所需的单聊或群聊事件权限。OpenID 可以先留空。 [QQ 开放平台](https://q.qq.com/)
+参考 [.env.example](.env.example) 创建 `.env`，填写同一个机器人的 `QQ_APP_ID` 和 `QQ_APP_SECRET`，并开通所需的单聊或群聊事件权限。OpenID 可以先留空。 [QQ 开放平台](https://q.qq.com/)
 
 首次配置或修改 `.env` 后，执行以下命令导出变量：
 
@@ -54,12 +53,6 @@ qq-bot send group '博客更新了'  # 群聊
 指定场景后，可用 `--openid` 临时覆盖目标。主动推送受 QQ 平台权限与额度限制。回复同一会话时，使用 `--reply-to '<入站 msg_id>'`。
 
 ## 在 Python 项目中引用
-
-可以从 GitHub 安装指定版本：
-
-```bash
-python -m pip install 'qq-bot-notifier @ git+https://github.com/spinachx64/qq-bot-notifier.git@v0.1.0'
-```
 
 ```python
 import asyncio
