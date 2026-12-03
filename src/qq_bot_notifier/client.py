@@ -1,4 +1,4 @@
-"""QQ 开放平台文本消息 API。"""
+"""QQ 开放平台消息 API。"""
 
 from typing import Literal, Optional
 from urllib.parse import quote
@@ -38,12 +38,9 @@ async def get_authorization(session, app_id, app_secret):
     return {"Authorization": f"QQBot {token}"}
 
 
-async def _post_text(session, auth, kind, openid, content, reply_to, msg_seq):
+async def _post_message(session, auth, kind, openid, payload):
     collection = MESSAGE_COLLECTIONS[kind]
     url = f"{API_BASE}/v2/{collection}/{quote(openid, safe='')}/messages"
-    payload = {"msg_type": 0, "content": content}
-    if reply_to:
-        payload.update(msg_id=reply_to, msg_seq=msg_seq)
     result = await request_json(session, "POST", url, "发送消息", headers=auth, json=payload)
     message_id = result.get("id")
     if not isinstance(message_id, str) or not message_id:
@@ -60,9 +57,11 @@ async def send_text(
     app_secret: str,
     reply_to: Optional[str] = None,
     msg_seq: int = 1,
+    message_format: Literal["text", "markdown"] = "text",
 ) -> str:
-    """发送一条文本，返回 QQ API 接受后的消息 ID。
+    """发送纯文本或原生 Markdown，返回 QQ API 接受后的消息 ID。
 
+    message_format 默认为 text。发送 markdown 需要机器人开通相应权限。
     reply_to 是当前会话的入站消息 ID。省略时，按主动推送提交。
     """
     if kind not in MESSAGE_COLLECTIONS:
@@ -79,8 +78,17 @@ async def send_text(
     if not isinstance(msg_seq, int) or msg_seq < 1 or (msg_seq != 1 and not reply_to):
         raise ValueError("--msg-seq 必须为正整数，并与 --reply-to 一起使用")
 
+    if message_format == "text":
+        payload = {"msg_type": 0, "content": content}
+    elif message_format == "markdown":
+        payload = {"msg_type": 2, "markdown": {"content": content}}
+    else:
+        raise ValueError("message_format 必须是 text 或 markdown")
+    if reply_to:
+        payload.update(msg_id=reply_to, msg_seq=msg_seq)
+
     import aiohttp
 
     async with aiohttp.ClientSession(timeout=aiohttp.ClientTimeout(total=HTTP_TIMEOUT)) as session:
         auth = await get_authorization(session, app_id, app_secret)
-        return await _post_text(session, auth, kind, openid, content, reply_to, msg_seq)
+        return await _post_message(session, auth, kind, openid, payload)

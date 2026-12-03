@@ -99,9 +99,13 @@ def main():
     listen = commands.add_parser("listen", help="监听一次目标会话并输出 OpenID 和 msg_id")
     listen.add_argument("kind", choices=TARGETS)
     commands.add_parser("parse-event", help="从标准输入解析一个事件 JSON")
-    send = commands.add_parser("send", help="发送一条文本消息并输出消息 ID")
+    send = commands.add_parser("send", help="发送一条消息并输出消息 ID")
     send.add_argument("kind", nargs="?", choices=TARGETS, help="省略时优先使用已配置的群聊 OpenID")
-    send.add_argument("content", help="文本正文")
+    send.add_argument("content", help="消息正文")
+    send.add_argument(
+        "--format", dest="message_format", choices=("text", "markdown"), default="text",
+        help="消息正文格式，默认 text",
+    )
     send.add_argument("--openid", help="覆盖 QQ_USER_OPENID 或 QQ_GROUP_OPENID")
     send.add_argument("--reply-to", metavar="MSG_ID", help="关联同一会话中刚收到的消息")
     send.add_argument("--msg-seq", type=int, default=1, help="同一入站消息的回复序号，默认 1")
@@ -150,6 +154,7 @@ def main():
                 app_secret=secret,
                 reply_to=args.reply_to,
                 msg_seq=args.msg_seq,
+                message_format=args.message_format,
             ))
             result = {"message_id": message_id}
     except asyncio.TimeoutError:

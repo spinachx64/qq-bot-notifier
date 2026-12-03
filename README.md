@@ -40,7 +40,7 @@ qq-bot listen group  # 在目标群 @机器人并发校验码
 qq-bot parse-event < event.json
 ```
 
-## 3. 发送文本
+## 3. 发送消息
 
 只填一个 OpenID 时自动发送到对应目标。两个都填时默认发群聊，指定 `c2c` 可发单聊。
 
@@ -48,6 +48,12 @@ qq-bot parse-event < event.json
 qq-bot send '博客更新了'        # 自动选择
 qq-bot send c2c '博客更新了'    # 单聊
 qq-bot send group '博客更新了'  # 群聊
+```
+
+默认发送纯文本。用 `--format markdown` 为本条消息指定 Markdown 格式。使用者需自行在 QQ 开放平台为机器人开通原生 Markdown 权限。
+
+```bash
+qq-bot send group --format markdown '**博客更新了**'
 ```
 
 指定场景后，可用 `--openid` 临时覆盖目标。主动推送受 QQ 平台权限与额度限制。回复同一会话时，使用 `--reply-to '<入站 msg_id>'`。
@@ -81,6 +87,8 @@ message_id = asyncio.run(send_text(
 #     app_secret=app_secret,
 # ))
 ```
+
+调用 `send_text()` 时可传入 `message_format="markdown"` 发送原生 Markdown。
 
 在已有的异步函数中直接使用 `await send_text(...)`。如需从事件中取得目标，调用 `parse_recipient(event)`，返回 `kind`、`openid` 和事件携带的 `msg_id`。
 
